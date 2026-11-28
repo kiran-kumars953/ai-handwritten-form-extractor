@@ -4,7 +4,6 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,9 +19,15 @@ import com.task.hwai.repo.FileRepo;
 import com.task.hwai.repo.RunRepo;
 import com.task.hwai.service.AgentService;
 
+/**
+ * Run lifecycle and exports:
+ * <ul>
+ *   <li>{@code GET|POST /v1/runs/{runId}} - processes a QUEUED run (synchronously, MVP) or returns its status/result.</li>
+ *   <li>{@code POST /v1/exports} - downloads a finished extraction as JSON or CSV.</li>
+ * </ul>
+ */
 @RestController
 @RequestMapping("/v1")
-@CrossOrigin(origins = "*")
 public class RunController {
     private final RunRepo runRepo;
     private final ExtractionRepo extractionRepo;

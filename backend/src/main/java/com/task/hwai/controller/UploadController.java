@@ -13,9 +13,12 @@ import org.springframework.web.multipart.MultipartFile;
 import java.nio.file.Path;
 import java.util.UUID;
 
+/**
+ * {@code POST /v1/uploads} - accepts a form image, stores it and creates a QUEUED run.
+ * The client then calls {@code /v1/runs/{runId}} to process it.
+ */
 @RestController
 @RequestMapping("/v1")
-@CrossOrigin(origins = "*")
 public class UploadController {
 
     private final StorageService storage;

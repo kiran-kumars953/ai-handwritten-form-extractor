@@ -14,6 +14,8 @@ import com.theokanning.openai.OpenAiHttpException;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,8 +25,20 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Stream;
 
+/**
+ * Core extraction pipeline for one uploaded form:
+ * <ol>
+ *   <li>OCR the image with {@link OcrTool} (Tesseract).</li>
+ *   <li>Send the OCR text to an OpenAI chat model with a strict JSON schema prompt.</li>
+ *   <li>Clean and parse the JSON into {@link ExtractionResult}, then persist it.</li>
+ * </ol>
+ * If the LLM fails or returns invalid JSON, a fallback result with a warning is saved
+ * instead of failing the run. Each step is traced with OpenTelemetry spans.
+ */
 @Service
 public class AgentService {
+
+    private static final Logger log = LoggerFactory.getLogger(AgentService.class);
 
     private final OpenAiService llm;
     private final OcrTool ocr;
@@ -130,11 +144,10 @@ public class AgentService {
                     return null;
                 });
 
-                System.out.println("LLM RAW OUTPUT --> " + rawOutput);
+                log.debug("LLM returned {} characters", rawOutput == null ? 0 : rawOutput.length());
 
             } catch (Exception ex) {
-                System.err.println("❌ LLM call failed: " + ex.getMessage());
-                ex.printStackTrace();
+                log.error("LLM call failed: {}", ex.getMessage(), ex);
                 rawOutput = null;
             } finally {
                 llmSpan.end();
@@ -146,15 +159,13 @@ public class AgentService {
 
             // ------------------ CLEAN JSON ------------------
             String json = cleanJsonResponse(rawOutput);
-            System.out.println("CLEANED JSON --> " + json);
 
             // ------------------ PARSE JSON ------------------
             ExtractionResult result;
             try {
                 result = om.readValue(json, ExtractionResult.class);
             } catch (Exception e) {
-                System.err.println("❌ INVALID JSON FROM LLM");
-                e.printStackTrace();
+                log.warn("LLM returned invalid JSON for run {}", runId, e);
                 return saveFallback(fileId, runId, t0, "LLM returned invalid JSON");
             }
 
@@ -205,11 +216,11 @@ public class AgentService {
             } catch (OpenAiHttpException ex) {
                 if (ex.statusCode == 429) {
                     if (attempt >= maxAttempts - 1) {
-                        System.err.println("❌ 429 Rate limit: max attempts reached, aborting.");
+                        log.error("OpenAI rate limit: max attempts reached, aborting.");
                         throw ex;
                     }
                     long wait = backoffsMs[Math.min(attempt, backoffsMs.length - 1)];
-                    System.err.println("⚠️  OpenAI rate limit (HTTP 429). Retrying in " + wait + " ms (" + (attempt+1) + "/" + maxAttempts + ")");
+                    log.warn("OpenAI rate limit (HTTP 429). Retrying in {} ms ({}/{})", wait, attempt + 1, maxAttempts);
                     try { Thread.sleep(wait); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
                     attempt++;
                 } else {
@@ -224,7 +235,8 @@ public class AgentService {
         T get() throws Exception;
     }
 
-    private String cleanJsonResponse(String json) {
+    /** Strips markdown code fences and any text around the outermost JSON object. */
+    static String cleanJsonResponse(String json) {
         if (json == null) return "{}";
         json = json.trim();
 
