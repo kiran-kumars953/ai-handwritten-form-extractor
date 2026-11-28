@@ -1,6 +1,9 @@
 import axios from 'axios';
 import React, { useState, useRef } from 'react';
 
+// Backend base URL. Override with REACT_APP_API_URL in frontend/.env (see .env.example).
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+
 const Home = () => {
   // State management
   const [image, setImage] = useState(null);
@@ -25,7 +28,7 @@ const Home = () => {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await axios.post('http://localhost:8080/v1/uploads', formData, {
+    const response = await axios.post(`${API_BASE}/v1/uploads`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -34,13 +37,13 @@ const Home = () => {
   };
 
   const startExtraction = async (runId) => {
-    const response = await axios.get(`http://localhost:8080/v1/runs/${runId}`);
+    const response = await axios.get(`${API_BASE}/v1/runs/${runId}`);
     return response.data;
   };
 
   const getExtractionResult = async (runId, format = 'json') => {
     const response = await axios.post(
-      'http://localhost:8080/v1/exports',
+      `${API_BASE}/v1/exports`,
       { runId, format },
       {
         headers: { 'Content-Type': 'application/json' },
@@ -238,10 +241,11 @@ const Home = () => {
             
             {/* File Upload */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="form-image" className="block text-sm font-medium text-gray-700 mb-2">
                 Upload Image
               </label>
               <input
+                id="form-image"
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
