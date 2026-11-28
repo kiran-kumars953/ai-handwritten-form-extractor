@@ -102,9 +102,20 @@ class AgentServiceTest {
 
         assertThat(result.pages()).isEmpty();
         assertThat(result.documentType()).isEqualTo("generic_form");
-        assertThat(result.warnings()).isNotEmpty();
+        assertThat(result.warnings()).containsExactly("LLM response contained no extraction data");
         assertThat(run.getStatus()).isEqualTo(RunStatus.COMPLETED);
         verify(extractionRepo).save(any(ExtractionEntity.class));
+    }
+
+    @Test
+    void run_savesFallbackWhenLlmReturnsMalformedJson() throws Exception {
+        stubLlm("{\"document_type\": \"form\", \"pages\": [ }");
+
+        ExtractionResult result = agent.run(UUID.randomUUID(), run.getRunId(), Path.of("form.png"));
+
+        assertThat(result.pages()).isEmpty();
+        assertThat(result.warnings()).containsExactly("LLM returned invalid JSON");
+        assertThat(run.getStatus()).isEqualTo(RunStatus.COMPLETED);
     }
 
     @Test

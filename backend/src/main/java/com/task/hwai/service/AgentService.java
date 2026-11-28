@@ -169,13 +169,19 @@ public class AgentService {
                 return saveFallback(fileId, runId, t0, "LLM returned invalid JSON");
             }
 
+            // A reply with no JSON object at all is cleaned to "{}", which parses but holds no data
+            if (result.pages() == null) {
+                log.warn("LLM response for run {} contained no extraction data", runId);
+                return saveFallback(fileId, runId, t0, "LLM response contained no extraction data");
+            }
+
             // ------------------ ENFORCE IDs ------------------
             result = new ExtractionResult(
                     fileId.toString(),
                     runId.toString(),
                     result.documentType() == null ? "generic_form" : result.documentType(),
                     result.pages(),
-                    result.warnings(),
+                    result.warnings() == null ? List.of() : result.warnings(),
                     System.currentTimeMillis() - t0
             );
 
