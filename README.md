@@ -4,12 +4,9 @@
 > Tesseract OCR reads the page, an LLM (GPT-4o-mini) turns the raw text into named fields with confidence scores.
 
 [![CI](https://github.com/kiran-kumars953/ai-handwritten-form-extractor/actions/workflows/ci.yml/badge.svg)](https://github.com/kiran-kumars953/ai-handwritten-form-extractor/actions/workflows/ci.yml)
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![Tesseract](https://img.shields.io/badge/OCR-Tesseract_5-blue)
-![OpenAI](https://img.shields.io/badge/LLM-GPT--4o--mini-412991?logo=openai)
 ![License](https://img.shields.io/badge/license-MIT-green)
+
+<table><tr><td align="center" width="72"><img src="https://go-skill-icons.vercel.app/api/icons?i=java&theme=dark" width="32" height="32" alt="Java"/><br/><sub>Java</sub></td><td align="center" width="72"><img src="https://go-skill-icons.vercel.app/api/icons?i=spring&theme=dark" width="32" height="32" alt="Spring Boot"/><br/><sub>Spring Boot</sub></td><td align="center" width="72"><img src="https://go-skill-icons.vercel.app/api/icons?i=react&theme=dark" width="32" height="32" alt="React"/><br/><sub>React</sub></td><td align="center" width="72"><img src="https://raw.githubusercontent.com/kiran-kumars953/kiran-kumars953/main/assets/ocr.svg" width="32" height="32" alt="Tesseract"/><br/><sub>Tesseract</sub></td><td align="center" width="72"><img src="https://go-skill-icons.vercel.app/api/icons?i=chatgpt&theme=dark" width="32" height="32" alt="OpenAI"/><br/><sub>OpenAI</sub></td><td align="center" width="72"><img src="https://go-skill-icons.vercel.app/api/icons?i=opentelemetry&theme=dark" width="32" height="32" alt="OpenTelemetry"/><br/><sub>OpenTelemetry</sub></td></tr></table>
 
 ---
 
